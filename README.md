@@ -1,5 +1,7 @@
 # awsbak
 
+**NOTE:** This project is not functional currently.
+
 `awsbak` focuses on exporting an AWS account’s state—configuration metadata, resource inventories, and supporting artifacts—into a compressed archive. The exported bundle is designed to be comprehensive enough to reconstruct or audit the account elsewhere, with support for writing to local paths or S3 URIs.
 
 ## Getting started
