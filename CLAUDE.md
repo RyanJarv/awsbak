@@ -19,7 +19,7 @@
 ## Build, Test, and Development Commands
 - Preferred workflow: execute commands through `uv run awsbak ...` (e.g., `uv run awsbak export --help`) to avoid local installation.
 - If `uv run` is unavailable or a persistent shell is needed, create a virtualenv with `uv venv .venv`, activate it (`source .venv/bin/activate`), and optionally install extras via `uv pip install -e ".[dev]"`.
-- Add new service collectors behind feature-flagged CLI options so incomplete exporters can land incrementally.
+- Focus initial implementation on CloudFormation export logic under `awsbak/services/cloudformation.py`, with matching tests, before expanding to other services.
 - Use temporary directories (`tempfile.TemporaryDirectory`) when writing archive fixtures in tests.
 - Maintain the `init` command as the supported path for provisioning an S3 bucket optimised for storing exports; enhancements should keep parity with the export workflow.
 

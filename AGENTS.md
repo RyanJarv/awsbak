@@ -18,7 +18,7 @@
 
 ## Build, Test, and Development Commands
 - Create a virtualenv with `uv venv .venv`, activate it (`source .venv/bin/activate`), and optionally install extras via `uv pip install -e ".[dev]"`.
-- Add new service collectors behind feature-flagged CLI options so incomplete exporters can land incrementally.
+- Prioritise the CloudFormation exporter: add module scaffolding under `awsbak/services/cloudformation.py` and corresponding tests before tackling additional services.
 - Use temporary directories (`tempfile.TemporaryDirectory`) when writing archive fixtures in tests.
 - Maintain the `init` command as the supported path for provisioning an S3 bucket optimised for storing exports; enhancements should keep parity with the export workflow.
 

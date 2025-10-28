@@ -1,11 +1,11 @@
 # Init & Export Architecture
 
-This document describes how awsbak maintains the existing `init` workflow for S3 bootstrapping while introducing the forthcoming `export` workflow and its configuration model. It focuses on the high-level components, their responsibilities, and the data flows between them.
+This document describes how awsbak maintains the existing `init` workflow for S3 bootstrapping while introducing a CloudFormation-first export workflow and its configuration model. It focuses on the high-level components, their responsibilities, and the data flows between them.
 
 ## Goals
 
 - Preserve the `init` command as the supported path for provisioning a secure, cost-optimised S3 bucket that will host account export archives.
-- Introduce an `export` command that gathers AWS account state into an archive while reusing shared configuration and avoiding duplicated logic.
+- Introduce an `export` command that gathers CloudFormation stack data into an archive while reusing shared configuration and avoiding duplicated logic.
 - Provide a configuration model that records environment details (account, region, destinations) and can be extended for exporter settings.
 - Enable future restore functionality by ensuring export data is produced in a deterministic, well-documented layout.
 
@@ -27,12 +27,16 @@ This document describes how awsbak maintains the existing `init` workflow for S3
 - `cdk_actions.deploy_storage_stack`: applies the template using CloudFormation APIs (no CDK CLI dependency).
 - Exporters read the persisted bucket name if they need to upload archives to the bootstrapped bucket.
 
-### Export Pipeline (planned)
+### Export Pipeline (CloudFormation-first)
 - `awsbak/export/` package will host the orchestration engine:
-  - `ExportController`: orchestrates service collectors, manifest generation, and archive writing.
+  - `ExportController`: orchestrates CloudFormation collection, manifest generation, and archive writing.
   - `DestinationWriter`: abstracts local filesystem vs. S3 uploads, using shared configuration defaults when present.
-  - `ManifestBuilder`: maintains a manifest that references collected resources and provides integrity metadata.
-- `awsbak/services/` will contain per-service collectors (EC2, Route 53, S3, ECR). Each collector emits serialised records and optional binary payloads to the controller.
+  - `ManifestBuilder`: maintains a manifest that references stack templates, parameters, outputs, and provides integrity metadata.
+- `awsbak/services/cloudformation.py` (planned) will gather stacks via the CloudFormation API, fetching:
+  - `DescribeStacks` summaries (parameters, outputs, tags, last update time).
+  - Templates via `GetTemplate` (stored as YAML/JSON files).
+  - Resource inventories via `ListStackResources`.
+- Future service collectors (EC2, Route 53, S3, ECR) will live under `awsbak/services/` and share the same controller interfaces.
 
 ## Data Flow
 
@@ -55,8 +59,8 @@ This document describes how awsbak maintains the existing `init` workflow for S3
            │             │             │
            ▼             ▼             ▼
  ┌────────────────┐  ┌───────────┐  ┌───────────┐
- │ CDK Synthesis  │  │ Collectors│  │ Manifest  │
- │ & Deployment   │  │ (EC2,...) │  │ Builder   │
+ │ CDK Synthesis  │  │ Collector │  │ Manifest  │
+ │ & Deployment   │  │ (CloudF.) │  │ Builder   │
  └────────────────┘  └───────────┘  └───────────┘
                                    │
                                    ▼
@@ -74,7 +78,7 @@ This document describes how awsbak maintains the existing `init` workflow for S3
    - `stack_name`, `project_name`, and `last_deploy_timestamp`.
 2. `awsbak export` reads the same config:
    - CLI arguments can override destination/format; fall back to stored defaults when not provided.
-   - Adds export-specific state (e.g., linked manifest path, last successful export timestamp) without coupling to CDK logic.
+   - Adds CloudFormation-specific state (e.g., last successful export timestamp, manifest location) without coupling to CDK logic.
 3. Future `ExportSettings` schema:
    ```json
    {
@@ -95,7 +99,7 @@ This document describes how awsbak maintains the existing `init` workflow for S3
 
 ## Future Considerations
 
-- **Restore tooling**: design exporters to emit manifests and artefacts that a future restore command can stream back into AWS without re-parsing or reshaping data.
+- **Restore tooling**: design CloudFormation exports so a future restore command can replay templates/parameters directly (possibly via Change Sets).
 - **Multi-account deployments**: extend the config model to support multiple profiles/regions with a top-level registry (e.g., `projects: [{name, environment, config_path}]`).
 - **Observability**: share logging/metrics configuration across commands so init and export emit consistent operational data.
 - **Security**: incorporate IAM least-privilege checks (via CDK Nag or manual review) and document expected IAM policies for both init and export commands.

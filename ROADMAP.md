@@ -4,23 +4,23 @@ This roadmap reflects the current understanding of awsbak’s objectives. It wil
 
 ## Vision
 
-- Export everything required to recreate an AWS account—configuration metadata, resource definitions, and supporting artefacts—into an organized archive that can be stored locally or in S3.
+- Deliver a reliable CloudFormation export that captures stack templates, parameters, outputs, and resource summaries, then iteratively expand to additional AWS services for full-account coverage.
 
 ## Phase 0 — Realignment (in progress)
 
-Goal: Pivot the project from backup infrastructure provisioning to export orchestration.
+Goal: Pivot the project from backup infrastructure provisioning to a CloudFormation-first export workflow.
 
 - ✅ Update documentation (README, guidelines, roadmap) to reflect the export focus.
-- ⬜ Maintain the `init` workflow for S3 bootstrapping while introducing the `export` CLI command and updated configuration shapes.
-- ⬜ Introduce high-level exporter architecture (pipeline, manifest structure, destination abstraction).
+- ⬜ Maintain the `init` workflow for S3 bootstrapping while introducing the `export` CLI command and updated configuration shapes tailored to CloudFormation data.
+- ⬜ Introduce high-level exporter architecture (pipeline, manifest structure, destination abstraction) optimised for CloudFormation templates and metadata.
 
 ## Phase 1 — Export Pipeline Skeleton (planned)
 
-Goal: Provide a working command that enumerates resources and writes a manifest-driven archive.
+Goal: Provide a working command that exports CloudFormation stacks into a manifest-driven archive.
 
-- ⬜ Implement `awsbak export` CLI with arguments for `--account`, `--region`, `--destination` (local path or `s3://` URI), and optional service filters.
-- ⬜ Build the exporter core: orchestration engine, manifest format, streaming writer that can feed both archive creation and potential restore targets concurrently.
-- ⬜ Add local filesystem destination support with deterministic directory layout (grouped by service/resource).
+- ⬜ Implement `awsbak export` CLI with arguments for `--account`, `--region`, `--destination` (local path or `s3://` URI), and optional stack filters.
+- ⬜ Build the exporter core: orchestration engine, CloudFormation manifest format, and streaming writer that can feed both archive creation and potential restore targets concurrently.
+- ⬜ Add local filesystem destination support with deterministic directory layout (e.g., `cloudformation/{stack-name}/template.yaml`).
 - ⬜ Validate archive integrity (hashing, manifest cross-checks) and add unit tests around configuration + path handling.
 
 ## Phase 2 — Service Collectors (planned)
@@ -50,5 +50,5 @@ Goal: Harden delivery options and pave the way for restoration.
 
 ## Next Steps
 
-- Finalise the exporter architecture and update the CLI to expose the new command.
-- Prototype one service collector (EC2 or Route 53) to validate the pipeline before expanding coverage.
+- Finalise the CloudFormation exporter architecture and update the CLI to expose the new command.
+- Prototype CloudFormation export end-to-end, then iterate on additional service collectors.
