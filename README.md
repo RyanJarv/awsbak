@@ -68,3 +68,5 @@ Add `--deploy` to have the CLI create or update the CloudFormation stack automat
 - **Phase 3**: Validate archive integrity, add optional restore helpers, and extend coverage to additional AWS services.
 
 Refer to `ROADMAP.md` for the detailed task list and progress tracker.
+
+For component-level details, see `docs/architecture.md`.
